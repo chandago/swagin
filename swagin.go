@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"html/template"
+	"net"
 	"net/http"
 	"os"
 	"strings"
@@ -30,9 +31,12 @@ type SwaGin struct {
 	afterInitFunc  func()
 }
 
-func New(swagger *swagger.Swagger) *SwaGin {
+func New(swagger *swagger.Swagger, recovery ...gin.HandlerFunc) *SwaGin {
 	engine := gin.New()
-	engine.Use(gin.Recovery())
+	if len(recovery) == 0 {
+		recovery = []gin.HandlerFunc{gin.Recovery()}
+	}
+	engine.Use(recovery[0])
 	f := &SwaGin{
 		Engine:  engine,
 		Swagger: swagger,
@@ -234,4 +238,37 @@ func (g *SwaGin) StartGraceful(addr ...string) (*http.Server, error) {
 		}
 	}()
 	return server, nil
+}
+
+// StartGracefulWithLimit starts graceful server with a concurrent connections limit
+func (g *SwaGin) StartGracefulWithLimit(limit int, addr ...string) (*http.Server, *LimitListener, error) {
+	g.init()
+	for _, s := range g.subApps {
+		s.init()
+	}
+	var address string
+	if len(addr) == 0 {
+		address = ":" + os.Getenv("PORT")
+		if address == ":" {
+			address = ":8080"
+		}
+	} else {
+		address = addr[0]
+	}
+	server := &http.Server{
+		Addr:    address,
+		Handler: g.Engine,
+	}
+	listener, err := net.Listen("tcp", address)
+	if err != nil {
+		return nil, nil, err
+	}
+	limitListener := NewLimitListener(listener, limit)
+	go func() {
+		defer listener.Close()
+		if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			panic(fmt.Sprintf("ERROR starting server: %v", err))
+		}
+	}()
+	return server, limitListener, nil
 }

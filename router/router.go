@@ -45,9 +45,9 @@ var validate = validator.New()
 func BindModel(model interface{}) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		req := reflect.New(reflect.TypeOf(model).Elem()).Interface()
-		if err := c.ShouldBindHeader(req); err != nil {
-			log.Panic(err)
-		}
+		// if err := c.ShouldBindHeader(req); err != nil {
+		// 	log.Panic(err)
+		// }
 		if err := CookiesParser(c, req); err != nil {
 			log.Panic(err)
 		}

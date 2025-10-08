@@ -26,7 +26,7 @@ func WaitServer() {
 	for {
 		conn, err := net.DialTimeout("tcp", "127.0.0.1:8080", timeout)
 		if err == nil {
-			conn.Close()
+			conn.Close() //nolint:errcheck
 			return
 		}
 		time.Sleep(timeout)

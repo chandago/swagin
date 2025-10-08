@@ -9,7 +9,7 @@ import (
 )
 
 type TestQueryReq struct {
-	unexported string
+	unexported string //nolint:unused
 	Name       string `query:"name" validate:"required" json:"name" description:"name of model"`
 	Token      string `header:"token" validate:"required" json:"token"`
 	Optional   string `query:"optional" json:"optional,omitempty"`

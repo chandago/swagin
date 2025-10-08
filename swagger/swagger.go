@@ -343,7 +343,7 @@ func (swagger *Swagger) getPaths() openapi3.Paths {
 				Security:    swagger.getSecurityRequirements(r.Securities),
 			}
 			requestBody := swagger.getRequestBodyByModel(model, r.RequestContentType)
-			if method == http.MethodGet {
+			if method == http.MethodGet { //nolint:staticcheck
 				pathItem.Get = operation
 			} else if method == http.MethodPost {
 				pathItem.Post = operation

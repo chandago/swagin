@@ -169,7 +169,7 @@ func (g *SwaGin) initRouters() {
 		path = g.fullPath(path)
 		for method, r := range m {
 			handlers := r.GetHandlers()
-			if method == http.MethodGet {
+			if method == http.MethodGet { //nolint:staticcheck
 				g.Engine.GET(path, handlers...)
 			} else if method == http.MethodPost {
 				g.Engine.POST(path, handlers...)
@@ -184,7 +184,7 @@ func (g *SwaGin) initRouters() {
 			} else if method == http.MethodOptions {
 				g.Engine.OPTIONS(path, handlers...)
 			} else {
-				g.Engine.Any(path, handlers...)
+				g.Engine.Any(path, handlers...) //nolint:staticcheck
 			}
 		}
 	}
@@ -266,7 +266,7 @@ func (g *SwaGin) StartGracefulWithLimit(limit int, addr ...string) (*http.Server
 	}
 	listener = netutil.LimitListener(listener, limit)
 	go func() {
-		defer listener.Close()
+		defer listener.Close() //nolint:errcheck
 		if err := server.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			panic(fmt.Sprintf("ERROR starting server: %v", err))
 		}
